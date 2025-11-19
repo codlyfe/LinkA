@@ -1,0 +1,81 @@
+# Linka PostgreSQL Configuration for Development
+# This configuration is optimized for local development with Docker PostgreSQL
+
+spring:
+  application:
+    name: Linka-Backend
+  datasource:
+    url: jdbc:h2:mem:linka_dev_db;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password: 
+    driver-class-name: org.h2.Driver
+    hikari:
+      # Connection Pool Settings
+      maximum-pool-size: 5
+      minimum-idle: 2
+      idle-timeout: 300000
+      connection-timeout: 20000
+      max-lifetime: 1200000
+      connection-test-query: SELECT 1
+  jpa:
+    hibernate:
+      ddl-auto: update  # Use update for development, validate for production
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+        format_sql: true
+        # Enable SQL comments for better debugging
+        use_sql_comments: true
+        # Disable second level cache for development
+        cache:
+          use_second_level_cache: false
+  # Enable JPA Auditing
+  data:
+    jpa:
+      repositories:
+        enabled: true
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    time-zone: Africa/Kampala
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+  # Disable Flyway for H2 development (use automatic schema generation)
+  flyway:
+    enabled: false
+
+  # Disable DeepSeek AI for development (requires API key) - using dummy key
+  ai:
+    deepseek:
+      api-key: dummy-key-for-development
+
+# Application Configuration
+app:
+  jwt:
+    secret: ${JWT_SECRET:mySecretKey123456789mySecretKey123456789}
+    expiration: 86400000 # 24 hours
+    refresh-expiration: 604800000 # 7 days
+  sms:
+    provider: africa-talking
+    username: ${SMS_USERNAME:your_sms_username}
+    apiKey: ${SMS_API_KEY:your_sms_api_key}
+    from: ${SMS_FROM:LINKA}
+  storage:
+    type: local
+    upload-dir: ${UPLOAD_DIR:./uploads}
+    max-size: 10485760 # 10MB
+  maps:
+    api-key: ${GOOGLE_MAPS_API_KEY:your_google_maps_api_key}
+  payments:
+    mtn:
+      api-url: ${MTN_API_URL:https://sandbox.mtn.com}
+      api-key: ${MTN_API_KEY:your_mtn_api_key}
+      subscription-key: ${MTN_SUBSCRIPTION_KEY:your_mtn_subscription_key}
+    airtel:
+      api-url: ${AIRTEL_API_URL:https://openapiuat.airtel.africa}
+      api-key: ${AIRTEL_API_KEY:your_airtel_api_key}
+      subscription-key: ${AIRTEL_SUBSCRIPTION_KEY:your_airtel_subscription_key}
